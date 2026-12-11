@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atmosphere — Live Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="clear-day">
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </span>
+        <div>
+          <h1>Atmosphere</h1>
+          <p class="brand-sub">Live Weather &amp; Forecast</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <form id="search-form" class="search-box" role="search" autocomplete="off">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </span>
+          <input
+            id="city-input"
+            type="text"
+            placeholder="Search city (e.g. Tokyo, London, New York)..."
+            aria-label="Search city"
+          />
+          <button type="submit" class="btn-search">Search</button>
+          <ul id="suggestions" class="suggestions hidden" role="listbox" aria-label="City suggestions"></ul>
+        </form>
+
+        <button id="geo-btn" class="btn-icon" type="button" title="Use my current location" aria-label="Use my current location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Z"></path>
+            <circle cx="12" cy="9" r="2.5"></circle>
+          </svg>
+          <span class="btn-label">My Location</span>
+        </button>
+
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button id="unit-c" type="button" class="unit-btn active" data-unit="celsius">°C</button>
+          <button id="unit-f" type="button" class="unit-btn" data-unit="fahrenheit">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="quick-cities" aria-label="Popular cities">
+      <span class="quick-label">Quick pick:</span>
+      <button type="button" class="chip" data-city="New York">New York</button>
+      <button type="button" class="chip" data-city="London">London</button>
+      <button type="button" class="chip" data-city="Tokyo">Tokyo</button>
+      <button type="button" class="chip" data-city="Mumbai">Mumbai</button>
+      <button type="button" class="chip" data-city="Sydney">Sydney</button>
+    </div>
+
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <section id="loading-state" class="loading-card hidden" aria-label="Loading weather data">
+      <div class="spinner"></div>
+      <p id="loading-text">Fetching latest weather data...</p>
+    </section>
+
+    <section id="weather-content" class="weather-grid hidden" aria-live="polite">
+      <!-- Current Weather Hero -->
+      <article class="card hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="location-row">
+              <h2 id="location-name">—</h2>
+              <span id="location-badge" class="badge hidden">GPS</span>
+            </div>
+            <p id="location-meta" class="muted">—</p>
+          </div>
+          <p id="updated-at" class="updated-at">Updated —</p>
+        </div>
+
+        <div class="hero-main">
+          <div class="temp-cluster">
+            <div id="weather-icon" class="hero-icon" aria-hidden="true"></div>
+            <div>
+              <div class="temp-value">
+                <span id="current-temp">--</span><span id="temp-unit" class="temp-unit">°C</span>
+              </div>
+              <p id="weather-condition" class="condition-text">—</p>
+            </div>
+          </div>
+
+          <div class="hero-summary">
+            <div class="summary-pill">
+              <span class="pill-label">Feels Like</span>
+              <strong id="feels-like">--°</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="pill-label">High / Low</span>
+              <strong id="high-low">--° / --°</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="pill-label">Precipitation</span>
+              <strong id="precip-prob">--%</strong>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Detailed Metrics -->
+      <article class="card metrics-card">
+        <h3 class="section-title">Current Conditions</h3>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label">Humidity</span>
+            <strong id="humidity" class="metric-value">--%</strong>
+            <span id="humidity-note" class="metric-sub">—</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Wind</span>
+            <strong id="wind-speed" class="metric-value">-- km/h</strong>
+            <span id="wind-dir" class="metric-sub">—</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Pressure</span>
+            <strong id="pressure" class="metric-value">-- hPa</strong>
+            <span class="metric-sub">Surface level</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Cloud Cover</span>
+            <strong id="cloud-cover" class="metric-value">--%</strong>
+            <span class="metric-sub">Sky coverage</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">UV Index (Max)</span>
+            <strong id="uv-index" class="metric-value">--</strong>
+            <span id="uv-note" class="metric-sub">—</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Sunrise / Sunset</span>
+            <strong id="sun-times" class="metric-value">-- / --</strong>
+            <span class="metric-sub">Local time</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Hourly Forecast -->
+      <article class="card hourly-card">
+        <div class="card-header">
+          <h3 class="section-title">Next 24 Hours</h3>
+          <span class="muted small">Hourly temperature &amp; rain chance</span>
+        </div>
+        <div id="hourly-list" class="hourly-strip"></div>
+      </article>
+
+      <!-- 7-Day Forecast -->
+      <article class="card daily-card">
+        <div class="card-header">
+          <h3 class="section-title">7-Day Forecast</h3>
+          <span class="muted small">Daily outlook</span>
+        </div>
+        <div id="daily-list" class="daily-list"></div>
+      </article>
+    </section>
+
+    <footer class="app-footer">
+      <p>Weather data powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
